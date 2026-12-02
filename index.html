@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AIS PLAY บนมือถือจอพับ: Use case &amp; Design Benchmark</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root { --ink:#1d1d1f; --quiet:#5f6368; --rule:#e5e5e5; --accent:#2b6fd6; --bg:#ffffff; --soft:#f6f6f4; }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin:0; font-family:'Noto Sans Thai', system-ui, -apple-system, 'Segoe UI', sans-serif; color:var(--ink); background:var(--bg); line-height:1.7; font-size:16px; }
+.wrap { display:grid; grid-template-columns: 240px minmax(0, 760px); gap:48px; max-width:1100px; margin:0 auto; padding:48px 24px 96px; }
+nav { position:sticky; top:24px; align-self:start; font-size:14px; }
+nav p { font-weight:600; margin:0 0 8px; color:var(--quiet); }
+nav ol { list-style:none; margin:0; padding:0; border-left:2px solid var(--rule); }
+nav li a { display:block; padding:6px 12px; color:var(--quiet); text-decoration:none; }
+nav li a:hover { color:var(--accent); }
+h1 { font-size:32px; line-height:1.3; margin:0 0 8px; }
+h1 + p { color:var(--quiet); margin-top:0; }
+h2 { font-size:24px; margin:56px 0 12px; padding-top:16px; border-top:1px solid var(--rule); scroll-margin-top:16px; }
+h3 { font-size:19px; margin:36px 0 8px; }
+h4 { font-size:16px; margin:28px 0 6px; }
+a { color:var(--accent); }
+code { font-size:0.9em; background:var(--soft); padding:1px 5px; border-radius:4px; }
+.table { overflow-x:auto; margin:16px 0; }
+table { border-collapse:collapse; width:100%; font-size:14px; }
+th, td { text-align:left; vertical-align:top; padding:8px 10px; border-bottom:1px solid var(--rule); }
+th { background:var(--soft); font-weight:600; }
+figure { margin:20px 0; }
+figure img { width:100%; height:auto; border:1px solid var(--rule); border-radius:8px; }
+figcaption { font-size:13px; color:var(--quiet); margin-top:6px; }
+li { margin:4px 0; }
+footer { margin-top:64px; font-size:13px; color:var(--quiet); }
+@media (max-width: 900px) { .wrap { grid-template-columns: 1fr; gap:24px; padding-top:24px; } nav { position:static; } h1 { font-size:26px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav><p>สารบัญ</p><ol><li><a href="#s1">สรุปผู้บริหาร</a></li><li><a href="#s2">ภาพรวมอุปกรณ์และตลาด</a></li><li><a href="#s3">ท่าทางของเครื่อง (postures) ที่ต้องออกแบบรองรับ</a></li><li><a href="#s4">Use case หลักสำหรับแอปวิดีโอและกีฬา</a></li><li><a href="#s5">Benchmark คู่แข่งและแอปอื่น</a></li><li><a href="#s6">Design guideline ของแพลตฟอร์ม</a></li><li><a href="#s7">ข้อเสนอแนะสำหรับ AIS PLAY</a></li><li><a href="#s8">ลิงก์อ้างอิง</a></li></ol></nav>
+<main>
+<h1>AIS PLAY บนมือถือจอพับ: Use case &amp; Design Benchmark</h1>
+<p>อัปเดต 2 ธ.ค. 2026 · จัดทำโดย Thanadol</p>
+<h2 id="s1">สรุปผู้บริหาร</h2>
+<p>AIS PLAY ควรเริ่มจาก 3 อย่าง: ทำแอปให้ปรับขนาดได้เต็มจอ (ไม่มีขอบดำ), ทำโหมดวางตั้งบนโต๊ะแบบ "วิดีโอครึ่งบน คอนโทรล/ข้อมูลครึ่งล่าง" และใช้จอนอกเป็นที่ค้นหาคอนเทนต์ก่อนกางเครื่องดูต่อ ทั้งสามข้อเป็นสิ่งที่ Netflix, Prime Video, YouTube และ MLB ทำแล้ว และเป็นสิ่งที่ Apple, Google, Samsung เขียนไว้ใน guideline</p>
+<p>ข้อค้นพบหลัก</p>
+<ol>
+<li><strong>iPhone Duo วางขายในไทยแล้ว</strong> ตั้งแต่ 23 ต.ค. 2026 ราคาเริ่ม 79,900 บาท จอใน 7.6 นิ้ว จอนอก 5.4 นิ้ว และสองจอมีสัดส่วนภาพเท่ากัน แอปจึงย้ายจอได้ต่อเนื่อง (<a target="_blank" rel="noopener" href="https://www.nationthailand.com/40070865">Nation Thailand</a>, <a target="_blank" rel="noopener" href="https://apple.com/iphone-duo">Apple</a>)</li>
+<li><strong>Apple กลายเป็นผู้เล่นใหญ่ทันที</strong> Counterpoint (ก.ย. 2026) คาดว่าปีนี้ Apple ได้ส่วนแบ่ง foldable 25% รองจาก Samsung 38% และปี 2027 อาจขึ้นไปราว 40% (<a target="_blank" rel="noopener" href="https://en.thairath.co.th/lifestyle/tech/2958504">Thairath</a>)</li>
+<li><strong>แพทเทิร์นวิดีโอบนจอพับนิ่งแล้ว</strong> เมื่อพับครึ่งวางบนโต๊ะ ทุกแอปชั้นนำวางวิดีโอครึ่งบน ส่วนคอนโทรล คอมเมนต์ สถิติ หรือข้อมูลนักแสดงอยู่ครึ่งล่าง</li>
+<li><strong>จอนอก = ค้นหา, จอใน = ดูยาว</strong> Netflix ให้เลื่อน Clips บนจอนอก แล้วกางเครื่องเพื่อดูต่อบนจอใหญ่ทันที</li>
+<li><strong>ปัญหาใหญ่ที่สุดของ iPhone Duo คือแอปที่ยังไม่ปรับ</strong> รีวิวช่วงเปิดตัวติเรื่องขอบดำรอบแอป ส่วนแอปที่ปรับแล้วได้ป้าย Made for iPhone Duo ใน App Store (<a target="_blank" rel="noopener" href="https://macworld.com/article/3272761/iphone-duo-review.html">Macworld</a>)</li>
+<li><strong>ยังไม่พบว่าคู่แข่งสตรีมมิ่งไทยประกาศรองรับ iPhone Duo</strong> จากการค้นหา ณ วันที่ทำรายงาน AIS PLAY จึงมีโอกาสเป็นรายแรกในไทย และ AIS เองก็ขายเครื่องนี้อยู่แล้ว (<a target="_blank" rel="noopener" href="https://www.thansettakij.com/social-biz/672074">ฐานเศรษฐกิจ</a>)</li>
+</ol>
+<h2 id="s2">ภาพรวมอุปกรณ์และตลาด</h2>
+<p>จอพับแบบหนังสือ (book-type) ขนาดจอใน \~7.6 นิ้วกำลังเป็นมาตรฐานใหม่ และปี 2026 มีผู้ผลิตหลักออกรุ่นจอกว้างพร้อมกัน ทำให้ layout เดียวต้องรองรับทั้ง iOS และ Android</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>อุปกรณ์</th>
+<th>แบบ</th>
+<th>จอนอก</th>
+<th>จอใน</th>
+<th>สถานะ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a target="_blank" rel="noopener" href="https://apple.com/iphone-duo">iPhone Duo</a></td>
+<td>หนังสือ</td>
+<td>5.4"</td>
+<td>7.6" สัดส่วนภาพเท่าจอนอก</td>
+<td>ขายไทย 23 ต.ค. 2026, เริ่ม 79,900 บาท (<a target="_blank" rel="noopener" href="https://www.apple.com/th-en/shop/buy-iphone/iphone-duo">Apple TH</a>)</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener" href="https://www.samsung.com/ph/mobile/mobile-phone-buying-guide/galaxy-z-fold8-features-specs/">Galaxy Z Fold8</a></td>
+<td>หนังสือ (จอกว้าง)</td>
+<td>5.5" 10:16</td>
+<td>7.6" 4:3</td>
+<td>เปิดตัว 22 ก.ค. 2026</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener" href="https://www.gsmarena.com/newsdetail.php3?c=10001&amp;idNews=73825">Galaxy Z Fold8 Ultra</a></td>
+<td>หนังสือ</td>
+<td>6.5"</td>
+<td>ใหญ่กว่า Fold8</td>
+<td>เปิดตัว 22 ก.ค. 2026</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener" href="https://www.gsmarena.com/newsdetail.php3?c=10001&amp;idNews=73825">Galaxy Z Flip8</a></td>
+<td>ฝาพับ (clamshell)</td>
+<td>4.1" FlexWindow</td>
+<td>จอยาวแนวตั้ง</td>
+<td>เปิดตัว 22 ก.ค. 2026</td>
+</tr>
+</tbody>
+</table></div>
+<p>สัดส่วนตลาดโลกปี 2026 (คาดการณ์ Counterpoint, ก.ย. 2026): Samsung 38%, Apple 25%, Huawei 22% สามแบรนด์รวมกัน 85% (<a target="_blank" rel="noopener" href="https://www.thansettakij.com/technology/672164">ฐานเศรษฐกิจ</a>) ตัวเลขนี้ถูกปรับหลายรอบในปีเดียว (ฉบับ ก.ค. ให้ Samsung 32%) เพราะยังไม่แน่ใจเรื่องกำลังผลิตของ Apple (<a target="_blank" rel="noopener" href="https://counterpointresearch.com/en/insights/samsung-to-retain-lead-as-global-foldable-market-set-for-21percent-yoy-growth">Counterpoint</a>)</p>
+<p>แบบหนังสือคาดว่าจะเป็น \~65% ของจอพับทั้งหมดในปี 2026 ส่วนฝาพับถูกวางเป็นสินค้าแฟชั่น/กลางบน (<a target="_blank" rel="noopener" href="https://vietnamnet.vn/en/2026-tipped-as-breakthrough-year-for-foldables-2490699.html">VietNamNet อ้าง Counterpoint</a>) จึงควรลงแรงกับแบบหนังสือก่อน</p>
+<p>ยังไม่พบตัวเลขสัดส่วนผู้ใช้จอพับในไทยจากแหล่งสาธารณะ ควรดึงจากข้อมูลอุปกรณ์ของผู้ใช้ AIS PLAY เอง</p>
+<h2 id="s3">ท่าทางของเครื่อง (postures) ที่ต้องออกแบบรองรับ</h2>
+<p>Apple บอกชัดว่าไม่ต้องออกแบบ layout แยกทุกท่า ให้ใช้ size class (compact/regular) แล้วปล่อยให้ layout ขยายตามพื้นที่ มีเพียงท่าวางบนโต๊ะที่คุ้มค่าทำ layout พิเศษ โดยต้องมีคอนโทรลและลำดับความสำคัญครบเหมือนท่าอื่น (<a target="_blank" rel="noopener" href="https://developer.apple.com/design/human-interface-guidelines/designing-for-iphone-duo">Apple HIG</a>, <a target="_blank" rel="noopener" href="https://developer.apple.com/videos/play/tech-talks/111466/">Tech Talk: Design for iPhone Duo</a>)</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>ท่าทาง</th>
+<th>ชื่อบน iOS / Android</th>
+<th>ลักษณะ</th>
+<th>สิ่งที่แอปวิดีโอควรทำ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ปิดเครื่อง</td>
+<td>Closed / Cover screen, FlexWindow</td>
+<td>ใช้มือเดียว จอนอก</td>
+<td>ค้นหา เลื่อนคลิปสั้น เช็กผลบอล ฟังต่อ</td>
+</tr>
+<tr>
+<td>กางแนวตั้ง</td>
+<td>Open portrait / Unfolded</td>
+<td>จอเกือบจตุรัส</td>
+<td>หน้าแรกหลายคอลัมน์, list-detail (รายการ + รายละเอียดเรื่อง)</td>
+</tr>
+<tr>
+<td>กางแนวนอน</td>
+<td>Open landscape</td>
+<td>จอกว้างที่สุด</td>
+<td>เล่นเต็มจอ, Split View กับแอปอื่น</td>
+</tr>
+<tr>
+<td>พับครึ่งถือแบบหนังสือ</td>
+<td>Book posture</td>
+<td>รอยพับแนวตั้ง แบ่งซ้าย-ขวา</td>
+<td>ซ้ายวิดีโอ / ขวาข้อมูลหรือตอนถัดไป</td>
+</tr>
+<tr>
+<td>วางบนโต๊ะแบบโน้ตบุ๊ก</td>
+<td>Seated / Tabletop, Flex mode</td>
+<td>รอยพับแนวนอน แบ่งบน-ล่าง</td>
+<td>วิดีโอครึ่งบน, คอนโทรล-สถิติ-แชตครึ่งล่าง</td>
+</tr>
+<tr>
+<td>ตั้งเอง / เต็นท์</td>
+<td>Standing, Tent</td>
+<td>ตั้งบนขอบ ดูจากระยะไกล</td>
+<td>เล่นอย่างเดียว คอนโทรลน้อย, StandBy</td>
+</tr>
+<tr>
+<td>หลายหน้าต่าง</td>
+<td>Split View, PiP, Multi-window</td>
+<td>แอปถูกย่อเหลือครึ่งจอหรือหน้าต่างเล็ก</td>
+<td>layout ต้องไม่พังทุกขนาด, รองรับ PiP</td>
+</tr>
+</tbody>
+</table></div>
+<p>ข้อสังเกตเฉพาะ iPhone Duo:</p>
+<ul>
+<li>แถบเมนู tab bar และ toolbar ถูกย้ายไปขอบข้างแบบแนวตั้งบนจอนอกและจอในแนวนอน เหลือแนวนอนเฉพาะจอในแนวตั้ง และต้องใช้ container ของระบบ (TabView, NavigationStack) จึงจะย้ายให้อัตโนมัติ (<a target="_blank" rel="noopener" href="https://blakecrosley.com/zh-Hant/blog/designing-for-iphone-duo">สรุป HIG โดย Blake Crosley</a>)</li>
+<li>กล้องใต้จอและแถบสถานะอยู่ขอบขวา ถือเป็นพื้นที่สงวน (reserved region) ส่วนรอยพับเป็นพื้นที่แบ่ง layout ที่อ่านค่าได้ผ่าน <code>ReservedRegion</code> API</li>
+<li>Samsung ใช้หลัก "ดูด้านบน ควบคุมด้านล่าง" และย้ำให้คงสัดส่วนของวิดีโอไว้เมื่อเข้าโหมด Flex (<a target="_blank" rel="noopener" href="https://developer.samsung.com/OneUI/foldable-and-largescreen/foldable-excl-flex.html">Samsung One UI Flex Mode</a>)</li>
+</ul>
+<h2 id="s4">Use case หลักสำหรับแอปวิดีโอและกีฬา</h2>
+<p>Use case ที่มีแอปใหญ่ทำจริงแล้วมี 7 แบบ เรียงจากที่เกี่ยวกับ AIS PLAY มากไปน้อย</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Use case</th>
+<th>ท่าทาง</th>
+<th>ตัวอย่างที่ทำแล้ว</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ดูแบบ hands-free บนโต๊ะ คอนโทรลย้ายลงครึ่งล่าง</td>
+<td>Seated / Tabletop</td>
+<td><a target="_blank" rel="noopener" href="https://about.netflix.com/en/news/mobile-experience-that-moves-with-you">Netflix</a> คอนโทรลปรับตามท่า full screen/book/tent/tabletop; <a target="_blank" rel="noopener" href="https://9to5google.com/2020/04/22/youtube-galaxy-z-flip-flex-mode">YouTube</a> ครึ่งล่างใช้ค้นหา อ่านคำอธิบาย เขียนคอมเมนต์ได้ไม่ขัดการเล่น</td>
+</tr>
+<tr>
+<td>จอที่สองระหว่างดูกีฬา (สถิติ สกอร์ ตารางคะแนน)</td>
+<td>Seated / Tabletop</td>
+<td><a target="_blank" rel="noopener" href="https://apple.com/newsroom/2026/10/developers-bring-incredible-new-app-experiences-to-iphone-duo/">MLB</a> เกมสดครึ่งบน สถิติเรียลไทม์ครึ่งล่าง; PGA Tour แสดง leaderboard บนจอใหญ่</td>
+</tr>
+<tr>
+<td>ข้อมูลเสริมขณะดูหนัง/ซีรีส์</td>
+<td>Seated / Tabletop</td>
+<td><a target="_blank" rel="noopener" href="https://apple.com/newsroom/2026/10/developers-bring-incredible-new-app-experiences-to-iphone-duo/">Prime Video</a> ครึ่งล่างเป็น X-Ray (นักแสดง เกร็ดเบื้องหลัง); <a target="_blank" rel="noopener" href="https://macworld.com/article/3267241/apple-to-iphone-duo-buyers-we-promise-your-favorite-apps-will-look-great-eventually.html">Paramount+</a> จอล่างแสดงข้อมูลเรื่องที่กำลังดู</td>
+</tr>
+<tr>
+<td>ค้นบนจอเล็ก แล้วกางดูต่อบนจอใหญ่ (continuity)</td>
+<td>Closed → Open</td>
+<td><a target="_blank" rel="noopener" href="https://techcrunch.com/2026/10/24/these-clever-apps-show-off-the-iphone-duos-potential/">Netflix</a> Clips บนจอนอก กางแล้วเล่นต่อบนจอในไม่สะดุด; Samsung เรียกว่า App Continuity</td>
+</tr>
+<tr>
+<td>เลือกเรื่องต่อไปขณะที่ยังเล่นอยู่ (list-detail)</td>
+<td>Open portrait / Book</td>
+<td><a target="_blank" rel="noopener" href="https://blog.google/products/android/streaming-apps-for-android-tablets-and-foldable-phones/">BBC iPlayer</a> รายละเอียดด้านบน แถวเรื่องด้านล่าง; Prime Video พรีวิวรายละเอียดเรื่องบนจอใหญ่</td>
+</tr>
+<tr>
+<td>ดูไปด้วย ทำอย่างอื่นไปด้วย</td>
+<td>Split View / PiP</td>
+<td>Android กำหนดให้ PiP ต้องทำงานทั้งพับ/กาง ทุกแนว (<a target="_blank" rel="noopener" href="https://developer.android.com/docs/quality-guidelines/adaptive-app-quality/experiences/foldables">Android quality</a>); iPhone Duo ปักวิดีโอไว้ด้านบนแล้วใช้แอปอื่นได้ (<a target="_blank" rel="noopener" href="https://apple.com/iphone-duo">Apple</a>)</td>
+</tr>
+<tr>
+<td>คลิปสั้นสลับแนวตั้ง/แนวนอนอัตโนมัติ</td>
+<td>หมุนเครื่อง</td>
+<td><a target="_blank" rel="noopener" href="https://about.netflix.com/en/news/mobile-experience-that-moves-with-you">Netflix</a> (coming soon) สลับแบบ frame-accurate</td>
+</tr>
+</tbody>
+</table></div>
+<p>ท่าวางบนโต๊ะคือจุดที่คู่แข่งลงทุนมากที่สุด เพราะเป็นประสบการณ์ที่มือถือปกติและแท็บเล็ตทำไม่ได้ และ Android ก็ระบุตรงๆ ว่าท่านี้ใช้กับการเล่นวิดีโอและวิดีโอคอล</p>
+<h2 id="s5">Benchmark คู่แข่งและแอปอื่น</h2>
+<p>Netflix คือ benchmark ที่ควรศึกษาลึกที่สุด เพราะเป็นพาร์ทเนอร์ที่ Apple เลือกโชว์ตอนเปิดตัว และออกแบบใหม่ทั้งหน้าแรก ตัวเล่น และ Clips ให้ตอบรับทุกท่าทาง</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>แอป</th>
+<th>iPhone Duo</th>
+<th>Android จอพับ</th>
+<th>สิ่งที่โดดเด่น</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a target="_blank" rel="noopener" href="https://about.netflix.com/en/news/mobile-experience-that-moves-with-you">Netflix</a></td>
+<td>Made for iPhone Duo ตั้งแต่วันเปิดตัว</td>
+<td>รองรับ Flex mode</td>
+<td>หน้าแรกแบบยืดหยุ่น, Billboard มีเอฟเฟกต์ภาพใหม่, คอนโทรลย้ายตามท่า, แสงสะท้อนบนคอนโทรลเปลี่ยนตามมุมบานพับ, Clips จอนอกต่อจอใน (<a target="_blank" rel="noopener" href="https://www.whats-on-netflix.com/news/netflix-has-redesigned-its-mobile-app-for-iphone-duo-whats-different/">What's on Netflix</a>)</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener" href="https://apple.com/newsroom/2026/10/developers-bring-incredible-new-app-experiences-to-iphone-duo/">Prime Video</a></td>
+<td>รองรับวันเปิดตัว</td>
+<td>รองรับ</td>
+<td>พับครึ่งแล้ววิดีโอบน X-Ray ล่าง; บน Android มี PiP และ split-screen ที่ดีขึ้น (<a target="_blank" rel="noopener" href="https://blog.google/products/android/streaming-apps-for-android-tablets-and-foldable-phones/">Google</a>)</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener" href="https://apple.com/newsroom/2026/10/developers-bring-incredible-new-app-experiences-to-iphone-duo/">Paramount+</a></td>
+<td>รองรับวันเปิดตัว</td>
+<td>—</td>
+<td>คอนโทรลการเล่นละเอียดขึ้น เรียกดูรายการและช่องสดได้กว้างขึ้น</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener" href="https://apple.com/newsroom/2026/10/developers-bring-incredible-new-app-experiences-to-iphone-duo/">iQIYI</a> (จีน)</td>
+<td>รองรับวันเปิดตัว</td>
+<td>—</td>
+<td>พื้นที่เรียกดูมากขึ้น คอนโทรลปรับตามท่า — คู่แข่งตรงกลุ่มซีรีส์เอเชีย</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener" href="https://apple.com/newsroom/2026/10/developers-bring-incredible-new-app-experiences-to-iphone-duo/">MLB</a> / PGA Tour</td>
+<td>รองรับวันเปิดตัว</td>
+<td>—</td>
+<td>เกมสดบน + สถิติล่าง, leaderboard — ต้นแบบสำหรับกีฬาสดของ AIS PLAY</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener" href="https://blog.google/products/android/streaming-apps-for-android-tablets-and-foldable-phones/">YouTube</a></td>
+<td>ไม่อยู่ในรายชื่อวันเปิดตัว (<a target="_blank" rel="noopener" href="https://www.androidauthority.com/apple-iphone-duo-launch-day-app-support-3726770/">Android Authority</a>)</td>
+<td>ต้นแบบ Flex mode ตั้งแต่ 2020</td>
+<td>วิดีโอบนครึ่งจอ, ล่างเป็นคอมเมนต์/ค้นหา, วิดีโอสี่เหลี่ยมและแนวตั้งเต็มพื้นที่ครึ่งบน (<a target="_blank" rel="noopener" href="https://www.neowin.net/news/youtube-adds-support-for-samsung-galaxy-z-flips-flex-mode/">Neowin</a>)</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener" href="https://www.samsung.com/ae/support/mobile-devices/how-many-apps-support-flex-mode-on-the-galaxy-z-fold-6/">Disney+</a></td>
+<td>ไม่พบประกาศ</td>
+<td>รองรับ Flex mode บน Z Fold6</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener" href="https://blog.google/products/android/streaming-apps-for-android-tablets-and-foldable-phones/">U-NEXT</a> (ญี่ปุ่น)</td>
+<td>ไม่พบประกาศ</td>
+<td>รองรับ</td>
+<td>ใช้แถบเมนูแนวตั้งแทนแนวนอน วิดีโอปรับตามพับ/กาง — แนวเดียวกับที่ iOS 27 บังคับ</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener" href="https://blog.google/products/android/streaming-apps-for-android-tablets-and-foldable-phones/">ZEE5</a> (อินเดีย)</td>
+<td>ไม่พบประกาศ</td>
+<td>รองรับ</td>
+<td>หลายคอลัมน์บนจอใหญ่ + tabletop + split-screen</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener" href="https://apps.apple.com/th/app/trueid/id1013814221">TrueID</a></td>
+<td>ไม่พบประกาศ</td>
+<td>ไม่พบประกาศ</td>
+<td>คู่แข่งตรงในไทย ยังไม่เห็นการโปรโมตฟีเจอร์จอพับ</td>
+</tr>
+</tbody>
+</table></div>
+<p>ตลาดยังไม่สมบูรณ์: รีวิว Macworld สรุปว่า iPhone Duo ยังแนะนำยาก เพราะประสบการณ์ที่ดีต้องพึ่งแอปที่ปรับแล้ว ซึ่งยังมีไม่พอ (<a target="_blank" rel="noopener" href="https://macworld.com/article/3272761/iphone-duo-review.html">Macworld</a>) ส่วน Apple บอกว่ามีแอปที่สร้างมาสำหรับ Duo แล้วกว่าแสนแอปภายในสองสัปดาห์หลังวางขาย (<a target="_blank" rel="noopener" href="https://www.macobserver.com/?p=495706">Mac Observer</a>)</p>
+<p>Viu, WeTV, MONOMAX: ไม่พบข้อมูลสาธารณะเรื่องการรองรับจอพับ ควรให้ทีมทดสอบบนเครื่องจริง</p>
+<h3>ผังเลย์เอาต์ท่าวางบนโต๊ะ</h3>
+<figure><img src="img/tabletop-overview.png" alt="ผังเลย์เอาต์ท่าวางบนโต๊ะของ 4 แอปเทียบกับข้อเสนอ AIS PLAY" loading="lazy"><figcaption>ท่าวางบนโต๊ะ · 4 แอปจริง + ข้อเสนอ AIS PLAY</figcaption></figure>
+
+<p>ทั้งสี่แอปต่างกันแค่ว่าเลือกใส่อะไรไว้ครึ่งล่าง คอลัมน์ AIS PLAY รวมข้อเสนอ P0/P1 จากส่วนข้อเสนอแนะไว้ในท่าเดียว ผังนี้วาดจากคำอธิบายในแหล่งข้อมูล ไม่ใช่ภาพหน้าจอจริง</p>
+<h3>เจาะลึกรายแอป</h3>
+<h4>Netflix — ต้นแบบที่ครบที่สุด</h4>
+<ul>
+<li><strong>จอนอก:</strong> ฟีด Clips แนวตั้งสำหรับค้นหา กางเครื่องแล้วเล่นต่อบนจอในทันที คลิปสลับแนวตั้ง/แนวนอนเองได้ (<a target="_blank" rel="noopener" href="https://apple.com/newsroom/2026/10/developers-bring-incredible-new-app-experiences-to-iphone-duo/">Apple Newsroom</a>)</li>
+<li><strong>หน้าแรก:</strong> ปรับใหม่ให้ยืดหยุ่นและรู้สึกเป็นจอใหญ่ตั้งแต่เปิดแอป Billboard ด้านบนมีเอฟเฟกต์ภาพใหม่ (<a target="_blank" rel="noopener" href="https://www.whats-on-netflix.com/news/netflix-has-redesigned-its-mobile-app-for-iphone-duo-whats-different/">What's on Netflix</a>)</li>
+<li><strong>ตัวเล่น:</strong> คอนโทรลย้ายตามท่า full screen, book, tent และ tabletop ให้กดถึงเสมอ มีแสงสะท้อนบนคอนโทรลที่เปลี่ยนตามมุมบานพับ (<a target="_blank" rel="noopener" href="https://about.netflix.com/en/news/mobile-experience-that-moves-with-you">Netflix</a>) ในท่าวางโต๊ะ วิดีโออยู่ครึ่งบน ปุ่มใหญ่อยู่ครึ่งล่าง และมีเงาวิดีโอสะท้อนลงจอล่าง (<a target="_blank" rel="noopener" href="https://www.mux.com/blog/what-the-iphone-duo-means-for-web-development">Mux</a>)</li>
+<li><strong>ยังไม่ปล่อย:</strong> การสลับคลิปแนวตั้ง/แนวนอนแบบ frame-accurate (coming soon) และฟีด Clips ตามแนวหนังหรืออารมณ์ในปี 2027</li>
+<li><strong>Android:</strong> บน Galaxy Z Fold และ Pixel Fold ย้ายวิดีโอขึ้นครึ่งบน คอนโทรลลงล่าง และรองรับ split-screen อยู่แล้ว</li>
+<li><strong>บทเรียนสำหรับ AIS PLAY:</strong> จอนอกเหมาะกับการค้นหาคอนเทนต์ ซึ่งตรงกับงาน content discovery ของโปรเจกต์ ส่วนรายละเอียดเล็กอย่างแสงตามมุมบานพับทำให้แอปดูตั้งใจทำสำหรับเครื่องนี้</li>
+</ul>
+<figure><img src="img/netflix.png" alt="ผัง Netflix บน iPhone Duo 3 ท่า" loading="lazy"><figcaption>Netflix บน iPhone Duo · 3 ท่า</figcaption></figure>
+
+<p>ผังวาดจากคำอธิบายของ Netflix, Apple Newsroom และ Mux ไม่ใช่ภาพหน้าจอจริง</p>
+<h4>Prime Video — ใช้ข้อมูลที่มีอยู่แล้วเติมครึ่งล่าง</h4>
+<ul>
+<li><strong>iPhone Duo:</strong> พับครึ่งแล้วเล่นเรื่องครึ่งบน ครึ่งล่างเป็น X-Ray แสดงนักแสดงและข้อมูลเบื้องหลัง (<a target="_blank" rel="noopener" href="https://apple.com/newsroom/2026/10/developers-bring-incredible-new-app-experiences-to-iphone-duo/">Apple Newsroom</a>)</li>
+<li><strong>Android:</strong> หน้าจอใหญ่พรีวิวรายละเอียดเรื่อง, PiP และ split-screen ดีขึ้น, เปลี่ยนท่าพับ/กางได้ลื่น (<a target="_blank" rel="noopener" href="https://blog.google/products/android/streaming-apps-for-android-tablets-and-foldable-phones/">Google</a>)</li>
+<li><strong>บทเรียนสำหรับ AIS PLAY:</strong> ครึ่งล่างไม่ต้องสร้างคอนเทนต์ใหม่ ใช้ metadata ที่มีอยู่ (ตอน นักแสดง เรื่องย่อ) ได้ ควรเช็กว่า metadata ของ AIS PLAY ครบพอหรือไม่</li>
+</ul>
+<figure><img src="img/prime-video.png" alt="ผัง Prime Video บน iPhone Duo และ Android" loading="lazy"><figcaption>Prime Video · iPhone Duo และ Android</figcaption></figure>
+
+<p>ผังวาดจากคำอธิบายของ Apple Newsroom และ Google ไม่ใช่ภาพหน้าจอจริง</p>
+<h4>MLB — ต้นแบบกีฬาสดที่ใกล้ AIS PLAY ที่สุด</h4>
+<ul>
+<li><strong>จอนอก:</strong> เล่นเกมบนจอนอกได้ กางแล้ววิดีโอขยายเต็มจอใน (<a target="_blank" rel="noopener" href="https://www.mlb.com/news/mlb-app-launches-for-iphone-duo">MLB.com</a>)</li>
+<li><strong>แนวตั้ง / วางโต๊ะ:</strong> MLB.TV ครึ่งบน box score และสถิติสดครึ่งล่าง <strong>แนวนอน:</strong> เกมซ้าย สถิติผู้เล่นขวา</li>
+<li><strong>Box score ซิงก์กับวิดีโอ</strong> ตัวเลขตรงกับจังหวะในเกม (<a target="_blank" rel="noopener" href="https://www.tomsguide.com/phones/iphones/apples-joz-says-developers-will-have-a-field-day-on-iphone-duo-mlb-shows-what-that-actually-means-in-time-for-the-world-series">Tom's Guide</a>)</li>
+<li><strong>วิธีทำงาน:</strong> ทีมพัฒนาโดยไม่มีเครื่องจริง ตั้งแต่เปิดตัว 9 ก.ย. ถึงวางขาย 23 ต.ค. ใช้ World Series เป็นการทดลองเก็บ feedback และวางฟีเจอร์ชุดใหม่สำหรับ Opening Day 2027</li>
+<li><strong>คำถามที่ MLB ยังตอบไม่ได้:</strong> แฟนจะใช้ท่าวางโต๊ะจริงไหม, จะเปิดแอปสองหน้าต่างไหม, จะดูคู่กับโซเชียลไหม</li>
+<li><strong>บทเรียนสำหรับ AIS PLAY:</strong> ปล่อยเวอร์ชันแรกให้ทันแมตช์ใหญ่แล้วเรียนรู้จากการใช้งานจริง และต้องมี data feed สถิติที่ดีเลย์ใกล้เคียงวิดีโอ ไม่อย่างนั้นสกอร์จะสปอยล์ภาพ</li>
+</ul>
+<figure><img src="img/mlb.png" alt="ผัง MLB บน iPhone Duo 4 ท่า" loading="lazy"><figcaption>MLB บน iPhone Duo · 4 ท่า</figcaption></figure>
+
+<p>ผังวาดจากคำอธิบายของ MLB.com และ Tom's Guide ไม่ใช่ภาพหน้าจอจริง</p>
+<h4>YouTube — ผู้บุกเบิกท่าวางโต๊ะบน Android</h4>
+<ul>
+<li><strong>Flex mode (2020, ทำร่วมกับ Samsung):</strong> วิดีโอครึ่งบน ครึ่งล่างใช้ค้นหา อ่านคำอธิบาย เขียนคอมเมนต์โดยไม่ขัดการเล่น วิดีโอแนวตั้งหรือสี่เหลี่ยมเกือบเต็มครึ่งบน ส่วน 16:9 จะอยู่ตรงกลาง (<a target="_blank" rel="noopener" href="https://www.neowin.net/news/youtube-adds-support-for-samsung-galaxy-z-flips-flex-mode/">Neowin</a>)</li>
+<li><strong>Android จอพับรุ่นหลัง:</strong> ใช้ tabletop และเปลี่ยนท่าพับ/กางได้ลื่น (<a target="_blank" rel="noopener" href="https://blog.google/products/android/streaming-apps-for-android-tablets-and-foldable-phones/">Google</a>)</li>
+<li><strong>iPhone Duo:</strong> ไม่อยู่ในรายชื่อแอปวันเปิดตัว (<a target="_blank" rel="noopener" href="https://www.androidauthority.com/apple-iphone-duo-launch-day-app-support-3726770/">Android Authority</a>)</li>
+<li><strong>ข้อควรระวังฝั่ง Android:</strong> ไม่ใช่ทุกรุ่นที่มีโหมดนี้ เช่น Galaxy Z Fold8 รุ่นธรรมดาไม่มี Flex View แต่ Fold8 Ultra มี (<a target="_blank" rel="noopener" href="https://www.tomsguide.com/phones/iphones/iphone-duo-hands-on-apple-nailed-it-and-just-put-everyone-else-on-notice">Tom's Guide</a>) เลย์เอาต์วางโต๊ะจึงต้องมีทางเลือกสำรองเสมอ</li>
+</ul>
+<figure><img src="img/youtube.png" alt="ผัง YouTube Flex mode กับวิดีโอ 2 สัดส่วน" loading="lazy"><figcaption>YouTube Flex mode · วิดีโอ 2 สัดส่วน</figcaption></figure>
+
+<p>ผังวาดจากคำอธิบายของ Neowin, 9to5Google และ Tom's Guide ไม่ใช่ภาพหน้าจอจริง</p>
+<h4>Paramount+ และ iQIYI</h4>
+<ul>
+<li><strong>Paramount+:</strong> คอนโทรลการเล่นละเอียดขึ้น เรียกดูรายการและช่องสดได้กว้างขึ้น จอล่างแสดงข้อมูลเรื่องที่กำลังดู (<a target="_blank" rel="noopener" href="https://macworld.com/article/3267241/apple-to-iphone-duo-buyers-we-promise-your-favorite-apps-will-look-great-eventually.html">Macworld</a>) ใกล้กับโจทย์ทีวีสดของ AIS PLAY</li>
+<li><strong>iQIYI:</strong> พื้นที่เรียกดูมากขึ้น คอนโทรลปรับตามท่า เป็นคู่แข่งกลุ่มซีรีส์เอเชียรายเดียวที่อยู่ในรายชื่อวันเปิดตัวของ Apple</li>
+</ul>
+<h3>ภาพและวิดีโอประกอบ</h3>
+<p>ภาพหน้าจอแอปจริงเป็นลิขสิทธิ์ของ Apple และสื่อแต่ละเจ้า จึงใส่เป็นลิงก์ให้เปิดดูที่ต้นทาง ส่วนผังเลย์เอาต์ด้านบนวาดขึ้นใหม่จากคำอธิบายในแหล่งข้อมูล</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>แหล่ง</th>
+<th>ประเภท</th>
+<th>ดูอะไรได้</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a target="_blank" rel="noopener" href="https://developer.apple.com/videos/play/tech-talks/111466/">Tech Talk: Design for iPhone Duo</a></td>
+<td>วิดีโอ \~10 นาที</td>
+<td>ท่าทางของเครื่อง, คอนโทรลย้ายไปขอบข้าง, วิดีโอขยายเต็มครึ่งจอเมื่อพับ, PiP ปักไว้ด้านบน — ดูก่อนออกแบบ</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener" href="https://developer.apple.com/videos/play/tech-talks/111463/">Tech Talk: Strike a pose with adaptive layouts</a></td>
+<td>วิดีโอ \~17 นาที</td>
+<td>การย้ายองค์ประกอบหนีรอยพับ (displacement), เลย์เอาต์แบบ split และ overlay — สำหรับทีม dev</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener" href="https://apple.com/newsroom/2026/10/developers-bring-incredible-new-app-experiences-to-iphone-duo/">Apple Newsroom: apps on iPhone Duo</a></td>
+<td>ภาพ press</td>
+<td>Netflix พับครึ่ง, Prime Video, MLB, Zoom, Instagram Edits, Asphalt Legends</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener" href="https://about.netflix.com/en/news/mobile-experience-that-moves-with-you">Netflix: A mobile experience that moves with you</a></td>
+<td>ประกาศทางการ + ภาพ</td>
+<td>หน้าแรกใหม่ และคอนโทรลตามท่า</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener" href="https://www.mlb.com/news/mlb-app-launches-for-iphone-duo">MLB.com: MLB App launches for iPhone Duo</a></td>
+<td>บทความ + ภาพ</td>
+<td>ทุกท่าทางของแอป MLB</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener" href="https://www.tomsguide.com/phones/iphones/apples-joz-says-developers-will-have-a-field-day-on-iphone-duo-mlb-shows-what-that-actually-means-in-time-for-the-world-series">Tom's Guide: MLB on iPhone Duo</a></td>
+<td>บทความ + วิดีโอ</td>
+<td>ท่าวางโต๊ะกับ box score ที่ซิงก์กับเกม</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener" href="https://www.techradar.com/phones/iphone/mlb-is-making-the-most-of-iphone-duos-foldable-screen-just-in-time-for-the-world-series">TechRadar: MLB on iPhone Duo</a></td>
+<td>บทความ + ภาพ hands-on</td>
+<td>แอป MLB บนเครื่องจริง</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener" href="https://www.mux.com/blog/what-the-iphone-duo-means-for-web-development">Mux: What the iPhone Duo means for web development</a></td>
+<td>บทความ + ภาพ + โค้ด</td>
+<td>Netflix พับครึ่ง, ตัวอย่างทำ web player สำหรับจอพับ — เกี่ยวกับเว็บ AIS</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener" href="https://9to5mac.com/2026/09/09/heres-how-iphone-duo-treats-apps-not-optimized-for-the-foldable-display/">9to5Mac: apps not optimized</a></td>
+<td>บทความ + ภาพ</td>
+<td>หน้าตาแอปที่ build ด้วย iOS 26, 27.0 และ 27.1 SDK เทียบกัน</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener" href="https://samsungmobilepress.com/feature-stories/all-in-the-flex-youtube-gets-new-optimization-for-the-galaxy-z-flip">Samsung: All in the Flex — YouTube</a></td>
+<td>บทความ + ภาพ</td>
+<td>YouTube Flex mode บน Galaxy Z Flip</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener" href="https://www.samsung.com/us/support/answer/ANS10013183/">Samsung: Flex mode on Galaxy Z Fold8 Ultra</a></td>
+<td>คู่มือ + ภาพ</td>
+<td>วิดีโอครึ่งบนและ Flex mode panel ครึ่งล่าง</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="s6">Design guideline ของแพลตฟอร์ม</h2>
+<p>ทั้งสามแพลตฟอร์มพูดเรื่องเดียวกัน: ออกแบบตามพื้นที่ที่มี ไม่ใช่ตามรุ่นเครื่อง และท่าวางบนโต๊ะให้วิดีโออยู่บน คอนโทรลอยู่ล่าง</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>แพลตฟอร์ม</th>
+<th>เอกสาร</th>
+<th>ประเด็นที่ทีมดีไซน์/dev ต้องรู้</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Apple</td>
+<td><a target="_blank" rel="noopener" href="https://developer.apple.com/design/human-interface-guidelines/designing-for-iphone-duo">Designing for iPhone Duo (HIG)</a></td>
+<td>ใช้ size class ไม่ต้องทำ layout แยกทุกท่า; แถบเมนูย้ายไปขอบข้าง; หลบกล้อง/แถบสถานะขอบขวาและรอยพับ</td>
+</tr>
+<tr>
+<td>Apple</td>
+<td><a target="_blank" rel="noopener" href="https://developer.apple.com/iphone-duo/prepare/">Prepare your app for iPhone Duo</a></td>
+<td>แอปที่ build ด้วย iOS 26 SDK จะลอยกลางจอมีขอบดำ; iOS 27 SDK เต็มเกือบทั้งจอ; iOS 27.1 SDK เต็มขอบจรดขอบพร้อมแถบแนวตั้ง; เลิกใช้ <code>UIScreen.main.bounds</code> และการเช็ก orientation/idiom; ตรวจวิดีโอแบบ aspect-fill ที่อาจตัดภาพบนจอกว้าง; ส่ง screenshot iPhone Duo เพื่อได้ป้าย Made for iPhone Duo</td>
+</tr>
+<tr>
+<td>Apple</td>
+<td><a target="_blank" rel="noopener" href="https://developer.apple.com/videos/play/tech-talks/111466/">Tech Talk: Design for iPhone Duo</a></td>
+<td>ท่า Seated คือ layout พิเศษที่แนะนำ: สื่อด้านบน ปุ่มกดด้านล่าง แต่ต้องมีคอนโทรลครบเท่าท่าอื่น</td>
+</tr>
+<tr>
+<td>Google</td>
+<td><a target="_blank" rel="noopener" href="https://developer.android.com/docs/quality-guidelines/adaptive-app-quality/experiences/foldables">Foldables app quality</a></td>
+<td>Tabletop ใช้กับเล่นวิดีโอ/เสียง คอนโทรลย้ายไปพื้นที่แนวนอน; PiP ต้องทำงานทุกสถานะ; เปิดหลาย instance ได้</td>
+</tr>
+<tr>
+<td>Google</td>
+<td><a target="_blank" rel="noopener" href="https://developer.android.com/media/implement/surfaces/large_screens">Media apps on large screens</a></td>
+<td>แอปเดียวกันรันบนมือถือ/จอพับ/แท็บเล็ต จึงควรออกแบบจอใหญ่ตั้งแต่ต้น; แนะนำ list-detail ให้เลือกเรื่องขณะเล่น; แบ่งคุณภาพเป็น Tier 1-3</td>
+</tr>
+<tr>
+<td>Samsung</td>
+<td><a target="_blank" rel="noopener" href="https://developer.samsung.com/OneUI/foldable-and-largescreen/foldable-excl-flex.html">One UI Flex Mode</a></td>
+<td>กฎพื้นฐาน "ดูด้านบน ควบคุมด้านล่าง"; คงสัดส่วนสิ่งสำคัญระหว่างโหมดปกติกับ Flex; หากแอปไม่รองรับ ระบบจะใส่ Flex mode panel (ทัชแพด) แทน</td>
+</tr>
+<tr>
+<td>Samsung</td>
+<td><a target="_blank" rel="noopener" href="https://developer.samsung.com/one-ui/foldable-and-largescreen/app-cont-and-multi.html">App continuity &amp; multi-window</a></td>
+<td>แอปต้องต่อเนื่องเมื่อเปิด/ปิดเครื่อง และควรรองรับ multi-window</td>
+</tr>
+</tbody>
+</table></div>
+<p>ข้อสังเกตสำหรับวิดีโอ 16:9: ในท่าพับครึ่ง วิดีโอแนวนอนจะมีแถบดำบน-ล่าง ขณะที่วิดีโอแนวตั้งหรือสี่เหลี่ยมเต็มพื้นที่ได้ดีกว่า (<a target="_blank" rel="noopener" href="https://www.gsmarena.com/googles_youtube_and_duo_now_support_galaxy_z_flips_flex_mode-news-42806.php">GSMArena</a>) จึงควรคิดว่าจะใช้พื้นที่เหลือในครึ่งบนอย่างไร (เช่น ป้ายสกอร์)</p>
+<h2 id="s7">ข้อเสนอแนะสำหรับ AIS PLAY</h2>
+<p>เฟสแรกเน้นจอพับแบบหนังสือ (iPhone Duo, Galaxy Z Fold8) ส่วนแบบฝาพับ (Flip) ไว้เฟสถัดไป แบ่งเป็น 3 ระดับ: P0 คือพื้นฐานที่ถ้าไม่ทำจะดูแย่กว่าคู่แข่ง, P1 คือจุดที่สร้างความต่าง, P2 คือการต่อยอดธุรกิจ</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Priority</th>
+<th>ฟีเจอร์</th>
+<th>ท่าทาง</th>
+<th>อ้างอิงจาก</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P0</td>
+<td>ปรับแอปให้เต็มจอทุกขนาด: build ด้วย iOS 27.1 SDK, ใช้ container ระบบเพื่อให้แถบเมนูย้ายไปขอบข้างอัตโนมัติ, Android ใช้ adaptive layout ไม่ล็อก orientation</td>
+<td>ทุกท่า</td>
+<td>Apple Prepare, Android quality</td>
+</tr>
+<tr>
+<td>P0</td>
+<td>เล่นต่อไม่สะดุดเมื่อกาง/พับ (ไม่โหลดใหม่ ไม่หยุดเล่น ตำแหน่งเลื่อนไม่หาย)</td>
+<td>Closed ↔ Open</td>
+<td>Netflix, Samsung App Continuity</td>
+</tr>
+<tr>
+<td>P0</td>
+<td>ตัวเล่นแบบวางบนโต๊ะ: วิดีโอครึ่งบน คอนโทรลครบชุดครึ่งล่าง</td>
+<td>Seated / Tabletop</td>
+<td>Netflix, YouTube, HIG</td>
+</tr>
+<tr>
+<td>P0</td>
+<td>ส่ง screenshot iPhone Duo เพื่อขอป้าย Made for iPhone Duo และเสนอชื่อให้ App Store featuring</td>
+<td>—</td>
+<td>Apple Prepare</td>
+</tr>
+<tr>
+<td>P0</td>
+<td>กีฬาสด/ทีวีสด: ครึ่งล่างแสดงสกอร์ สถิติ ผังรายการ หรือแชต</td>
+<td>Seated / Tabletop</td>
+<td>MLB, PGA Tour</td>
+</tr>
+<tr>
+<td>P1</td>
+<td>หนัง/ซีรีส์: ครึ่งล่างแสดงรายชื่อตอน นักแสดง และปุ่มเปลี่ยนซับ/เสียงแบบกดครั้งเดียว</td>
+<td>Seated / Book</td>
+<td>Prime Video X-Ray</td>
+</tr>
+<tr>
+<td>P1</td>
+<td>หน้าแรกจอใหญ่แบบ list-detail + เลือกเรื่องต่อไปขณะเล่น (mini player / PiP)</td>
+<td>Open</td>
+<td>BBC iPlayer, Android media guideline</td>
+</tr>
+<tr>
+<td>P1</td>
+<td>ฟีดคลิปสั้น/ไฮไลต์บนจอนอก กางเครื่องแล้วต่อเป็นเรื่องเต็มหรือช่องสด</td>
+<td>Closed → Open</td>
+<td>Netflix Clips</td>
+</tr>
+<tr>
+<td>P2</td>
+<td>พื้นที่ขายแพ็กเกจบนจอใหญ่: วางรายละเอียดแพ็กเกจเทียบข้างพรีวิวคอนเทนต์ที่ล็อกไว้</td>
+<td>Open</td>
+<td>ต่อยอดจากงาน content/package discovery ของโปรเจกต์</td>
+</tr>
+<tr>
+<td>P2</td>
+<td>แคมเปญร่วมกับการขายเครื่อง iPhone Duo / Galaxy Z Fold8 ใน AIS Shop</td>
+<td>—</td>
+<td>AIS ขาย iPhone Duo แล้ว</td>
+</tr>
+<tr>
+<td>P2</td>
+<td>เก็บ analytics ว่าผู้ใช้ดูในท่าไหน (พับ/กาง/วางโต๊ะ) เพื่อจัดลำดับรอบถัดไป</td>
+<td>—</td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div>
+<p>สิ่งที่ควรทำในเวิร์กช็อปกับทีมช่องทาง: ให้ทีมทดลองใช้ Netflix, Prime Video และ MLB บนเครื่องจริงทั้งสามท่า (มือเดียว, กาง, วางโต๊ะ) แล้วทำ journey ของ AIS PLAY แยกตามท่า ก่อนตัดสินใจ scope ของ P1</p>
+<h2 id="s8">ลิงก์อ้างอิง</h2>
+<p><strong>Apple / iPhone Duo</strong></p>
+<ul>
+<li><a target="_blank" rel="noopener" href="https://apple.com/iphone-duo">iPhone Duo — Apple</a></li>
+<li><a target="_blank" rel="noopener" href="https://apple.com/newsroom/2026/10/developers-bring-incredible-new-app-experiences-to-iphone-duo/">Developers bring incredible new app experiences to iPhone Duo — Apple Newsroom</a></li>
+<li><a target="_blank" rel="noopener" href="https://developer.apple.com/iphone-duo/prepare/">Three steps to make your app shine on iPhone Duo — Apple Developer</a></li>
+<li><a target="_blank" rel="noopener" href="https://developer.apple.com/design/human-interface-guidelines/designing-for-iphone-duo">Designing for iPhone Duo — Human Interface Guidelines</a></li>
+<li><a target="_blank" rel="noopener" href="https://developer.apple.com/videos/play/tech-talks/111466/">Tech Talk: Design for iPhone Duo</a></li>
+<li><a target="_blank" rel="noopener" href="https://blakecrosley.com/zh-Hant/blog/designing-for-iphone-duo">Designing for iPhone Duo: What Moves, Splits, and Stays — Blake Crosley</a></li>
+<li><a target="_blank" rel="noopener" href="https://9to5mac.com/2026/09/09/heres-how-iphone-duo-treats-apps-not-optimized-for-the-foldable-display/">Here's how iPhone Duo treats apps not optimized — 9to5Mac</a></li>
+</ul>
+<p><strong>แอปตัวอย่างและรีวิว</strong></p>
+<ul>
+<li><a target="_blank" rel="noopener" href="https://about.netflix.com/en/news/mobile-experience-that-moves-with-you">A mobile experience that moves with you — Netflix</a></li>
+<li><a target="_blank" rel="noopener" href="https://www.whats-on-netflix.com/news/netflix-has-redesigned-its-mobile-app-for-iphone-duo-whats-different/">Netflix has redesigned its mobile app for iPhone Duo — What's on Netflix</a></li>
+<li><a target="_blank" rel="noopener" href="https://techcrunch.com/2026/10/24/these-clever-apps-show-off-the-iphone-duos-potential/">These clever apps show off the iPhone Duo's potential — TechCrunch</a></li>
+<li><a target="_blank" rel="noopener" href="https://macworld.com/article/3272761/iphone-duo-review.html">iPhone Duo review — Macworld</a></li>
+<li><a target="_blank" rel="noopener" href="https://macworld.com/article/3267241/apple-to-iphone-duo-buyers-we-promise-your-favorite-apps-will-look-great-eventually.html">Apple to iPhone Duo buyers: your favorite apps will look great (eventually) — Macworld</a></li>
+<li><a target="_blank" rel="noopener" href="https://www.androidauthority.com/apple-iphone-duo-launch-day-app-support-3726770/">iPhone Duo launch-day app support — Android Authority</a></li>
+<li><a target="_blank" rel="noopener" href="https://www.macobserver.com/?p=495706">iPhone Duo owners frustrated by black bars — The Mac Observer</a></li>
+<li><a target="_blank" rel="noopener" href="https://blog.google/products/android/streaming-apps-for-android-tablets-and-foldable-phones/">6 streaming apps optimized for Android tablets and foldables — Google</a></li>
+<li><a target="_blank" rel="noopener" href="https://9to5google.com/2020/04/22/youtube-galaxy-z-flip-flex-mode">YouTube Flex Mode on Galaxy Z Flip — 9to5Google</a></li>
+<li><a target="_blank" rel="noopener" href="https://www.neowin.net/news/youtube-adds-support-for-samsung-galaxy-z-flips-flex-mode/">YouTube adds support for Galaxy Z Flip's Flex mode — Neowin</a></li>
+<li><a target="_blank" rel="noopener" href="https://www.samsung.com/ae/support/mobile-devices/how-many-apps-support-flex-mode-on-the-galaxy-z-fold-6/">Which apps support Flex Mode on Galaxy Z Fold6 — Samsung</a></li>
+</ul>
+<p><strong>Guideline ฝั่ง Android / Samsung</strong></p>
+<ul>
+<li><a target="_blank" rel="noopener" href="https://developer.android.com/docs/quality-guidelines/adaptive-app-quality/experiences/foldables">Foldables — Adaptive app quality guidelines</a></li>
+<li><a target="_blank" rel="noopener" href="https://developer.android.com/media/implement/surfaces/large_screens">Design media apps for large screens — Android Developers</a></li>
+<li><a target="_blank" rel="noopener" href="https://developer.samsung.com/OneUI/foldable-and-largescreen/foldable-excl-flex.html">Foldable Exclusive — Flex Mode — Samsung One UI</a></li>
+<li><a target="_blank" rel="noopener" href="https://developer.samsung.com/one-ui/foldable-and-largescreen/app-cont-and-multi.html">App continuity and multi-tasking — Samsung One UI</a></li>
+</ul>
+<p><strong>ตลาดและอุปกรณ์</strong></p>
+<ul>
+<li><a target="_blank" rel="noopener" href="https://counterpointresearch.com/en/insights/samsung-to-retain-lead-as-global-foldable-market-set-for-21percent-yoy-growth">Samsung to retain lead as foldable market grows 21% — Counterpoint</a></li>
+<li><a target="_blank" rel="noopener" href="https://en.thairath.co.th/lifestyle/tech/2958504">Foldable shipments hit 100 million cumulative — Thairath (อ้าง Counterpoint ก.ย. 2026)</a></li>
+<li><a target="_blank" rel="noopener" href="https://www.thansettakij.com/technology/672164">Samsung ครองแชมป์สมาร์ทโฟนจอพับปี 69 — ฐานเศรษฐกิจ</a></li>
+<li><a target="_blank" rel="noopener" href="https://vietnamnet.vn/en/2026-tipped-as-breakthrough-year-for-foldables-2490699.html">2026 tipped as breakthrough year for foldables — VietNamNet</a></li>
+<li><a target="_blank" rel="noopener" href="https://www.samsung.com/ph/mobile/mobile-phone-buying-guide/galaxy-z-fold8-features-specs/">Galaxy Z Fold8 key specs — Samsung</a></li>
+<li><a target="_blank" rel="noopener" href="https://www.gsmarena.com/newsdetail.php3?c=10001&amp;idNews=73825">Galaxy Z Fold8 goes wide — GSMArena</a></li>
+<li><a target="_blank" rel="noopener" href="https://www.nationthailand.com/40070865">Apple sets Thai prices for iPhone 18 Pro and Duo — Nation Thailand</a></li>
+<li><a target="_blank" rel="noopener" href="https://www.apple.com/th-en/shop/buy-iphone/iphone-duo">Buy iPhone Duo — Apple Thailand</a></li>
+<li><a target="_blank" rel="noopener" href="https://www.thansettakij.com/social-biz/672074">AIS คึกคักรับเครื่องวันแรก iPhone Duo — ฐานเศรษฐกิจ</a></li>
+<li><a target="_blank" rel="noopener" href="https://apps.apple.com/th/app/trueid/id1013814221">TrueID — App Store (TH)</a></li>
+</ul>
+<footer>ผังทั้งหมดในหน้านี้วาดขึ้นจากคำอธิบายในแหล่งข้อมูลที่อ้างอิง ไม่ใช่ภาพหน้าจอจริงของแอป · ข้อมูล ณ 2 ธ.ค. 2026</footer>
+</main>
+</div>
+</body>
+</html>
